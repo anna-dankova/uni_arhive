@@ -49,6 +49,7 @@ $products = $stmt->fetchAll();
     <div class="container">
         <a class="navbar-brand" href="index.php">PC Parts Shop</a>
         <div class="d-flex align-items-center gap-2">
+            <a href="cart.php" class="btn btn-soft btn-sm">Cart (<?= array_sum($_SESSION['cart'] ?? []) ?>)</a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <span class="me-2"><?= htmlspecialchars($_SESSION['user_name']) ?> (<?= htmlspecialchars($_SESSION['user_role']) ?>)</span>
                 <a href="logout.php" class="btn btn-soft btn-sm">Logout</a>
@@ -86,13 +87,16 @@ $products = $stmt->fetchAll();
             <div class="col">
                 <div class="card h-100 shadow-sm">
                     <div class="card-body d-flex flex-column">
-                        <span class="badge badge-category align-self-start mb-2"><?= htmlspecialchars($product['category_name']) ?></span>
-                        <h5 class="card-title"><?= htmlspecialchars($product['name']) ?></h5>
-                        <p class="fs-5 fw-bold price mt-auto mb-2">&euro;<?= number_format($product['price'], 2) ?></p>
-                        <p class="mb-3 <?= $product['stock'] > 0 ? 'stock-in' : 'text-danger' ?>">
-                            <?= $product['stock'] > 0 ? 'In stock: ' . $product['stock'] : 'Out of stock' ?>
-                        </p>
-                        <a href="product.php?id=<?= $product['id'] ?>" class="btn btn-details">View details</a>
+                        <a href="product.php?id=<?= $product['id'] ?>" class="text-white text-decoration-none">
+                            <span class="badge badge-category mb-2"><?= htmlspecialchars($product['category_name']) ?></span>
+                            <h5 class="card-title"><?= htmlspecialchars($product['name']) ?></h5>
+                            <p class="fs-5 fw-bold price mb-2">&euro;<?= number_format($product['price'], 2) ?></p>
+                            <p class="mb-3 <?= $product['stock'] > 0 ? 'stock-in' : 'text-danger' ?>">
+                                <?= $product['stock'] > 0 ? 'In stock: ' . $product['stock'] : 'Out of stock' ?>
+                            </p>
+                        </a>
+                        <?php if ($product['stock'] > 0): ?>
+                            <a href="cart_add.php?id=<?= $product['id'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" class="btn btn-filter mt-auto">Add to cart</a>                        <?php endif; ?>
                     </div>
                 </div>
             </div>

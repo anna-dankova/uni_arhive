@@ -31,6 +31,7 @@ if (!$product) {
     <div class="container">
         <a class="navbar-brand" href="index.php">PC Parts Shop</a>
         <div class="d-flex align-items-center gap-2">
+            <a href="cart.php" class="btn btn-soft btn-sm">Cart (<?= array_sum($_SESSION['cart'] ?? []) ?>)</a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <span class="me-2"><?= htmlspecialchars($_SESSION['user_name']) ?> (<?= htmlspecialchars($_SESSION['user_role']) ?>)</span>
                 <a href="logout.php" class="btn btn-soft btn-sm">Logout</a>
@@ -57,6 +58,8 @@ if (!$product) {
                 <p class="<?= $product['stock'] > 0 ? 'stock-in' : 'text-danger' ?>">
                     <?= $product['stock'] > 0 ? 'In stock: ' . $product['stock'] : 'Out of stock' ?>
                 </p>
+                <?php if ($product['stock'] > 0): ?>
+                    <a href="cart_add.php?id=<?= $product['id'] ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>" class="btn btn-filter">Add to cart</a>                <?php endif; ?>
             </div>
         </div>
     <?php endif; ?>
