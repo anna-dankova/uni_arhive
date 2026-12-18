@@ -91,3 +91,19 @@ body {
     align-self: flex-start;
     display: inline-block;
 }
+.table {
+    background-color: #102B53;
+    color: #fff;
+}
+
+.table th,
+.table td {
+    background-color: #102B53;
+    color: #fff;
+    border-color: #50698D;
+}
+.table-responsive {
+    border: 1px solid #50698D;
+    border-radius: 8px;
+    overflow: auto;
+}
