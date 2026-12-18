@@ -99,7 +99,7 @@ $_SESSION['cart'] = $cart;
                                 <form method="POST" class="d-flex gap-2">
                                     <input type="hidden" name="id" value="<?= $item['id'] ?>">
                                     <input type="hidden" name="action" value="update">
-                                    <input type="number" name="quantity" min="1" value="<?= $cart[$item['id']] ?>" class="form-control form-control-sm">
+                                    <input type="number" name="quantity" min="1" value="<?= $cart[$item['id']] ?>" class="form-control form-control-sm qty-input">
                                     <button type="submit" class="btn btn-details btn-sm">Update</button>
                                 </form>
                             </td>
@@ -124,6 +124,7 @@ $_SESSION['cart'] = $cart;
             </table>
         </div>
         <a href="index.php" class="btn btn-soft">Continue shopping</a>
+        <a href="checkout.php" class="btn btn-filter">Checkout</a>
     <?php endif; ?>
 </div>
 </body>
