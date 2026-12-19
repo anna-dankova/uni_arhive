@@ -6,6 +6,14 @@ if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
     header('Location: index.php');
     exit;
 }
+if (!isset($_SESSION['user_id']) || $_SESSION['user_role'] !== 'admin') {
+    header('Location: index.php');
+    exit;
+}
+
+if (empty($_SESSION['csrf_token'])) {
+    $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+}
 
 $products = $pdo->query('SELECT id, name, price, stock FROM products ORDER BY id')->fetchAll();
 ?>
@@ -60,7 +68,14 @@ $products = $pdo->query('SELECT id, name, price, stock FROM products ORDER BY id
                         <?php endif; ?>
                     </td>
                     <td class="text-end">
-                        <a href="product_edit.php?id=<?= $product['id'] ?>" class="btn btn-details btn-sm">Edit</a>
+                        <div class="d-flex gap-2 justify-content-end">
+                            <a href="product_edit.php?id=<?= $product['id'] ?>" class="btn btn-details btn-sm">Edit</a>
+                            <form method="POST" action="product_delete.php">
+                                <input type="hidden" name="id" value="<?= $product['id'] ?>">
+                                <input type="hidden" name="csrf" value="<?= htmlspecialchars($_SESSION['csrf_token']) ?>">
+                                <button type="submit" class="btn btn-soft btn-sm">Delete</button>
+                            </form>
+                        </div>
                     </td>
                 </tr>
             <?php endforeach; ?>
