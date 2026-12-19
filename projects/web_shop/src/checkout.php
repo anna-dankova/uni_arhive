@@ -17,7 +17,6 @@ if (empty($cart)) {
 $items = [];
 $total = 0;
 $error = '';
-$success = '';
 
 foreach ($cart as $id => $quantity) {
     $stmt = $pdo->prepare('SELECT id, name, price, stock FROM products WHERE id = :id');
@@ -53,18 +52,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
 
         foreach ($items as $item) {
             $qty = $cart[$item['id']];
+
             $stmt = $pdo->prepare('INSERT INTO order_items (order_id, product_id, quantity, price_at_order) VALUES (:order_id, :product_id, :quantity, :price_at_order)');
             $stmt->execute([
-                ':order_id' => $orderId,
-                ':product_id' => $item['id'],
-                ':quantity' => $qty,
-                ':price_at_order' => $item['price']
+                    ':order_id' => $orderId,
+                    ':product_id' => $item['id'],
+                    ':quantity' => $qty,
+                    ':price_at_order' => $item['price']
             ]);
+
+            $stmt = $pdo->prepare('UPDATE products SET stock = stock - :qty WHERE id = :id');
+            $stmt->execute([':qty' => $qty, ':id' => $item['id']]);
         }
 
         $pdo->commit();
         $_SESSION['cart'] = [];
-        $success = 'Order #' . $orderId . ' has been placed successfully.';
+
+        header('Location: thank_you.php?order_id=' . $orderId);
+        exit;
     } catch (Exception $e) {
         $pdo->rollBack();
         $error = 'Error placing order. Please try again.';
@@ -101,46 +106,41 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['place_order'])) {
         <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
     <?php endif; ?>
 
-    <?php if ($success !== ''): ?>
-        <div class="alert alert-success"><?= htmlspecialchars($success) ?></div>
-        <a href="index.php" class="btn btn-filter">Continue shopping</a>
-    <?php else: ?>
-        <div class="card">
-            <div class="card-body">
-                <h5 class="card-title">Order summary</h5>
-                <table class="table mt-3">
-                    <thead>
+    <div class="card">
+        <div class="card-body">
+            <h5 class="card-title">Order summary</h5>
+            <table class="table mt-3">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Quantity</th>
+                    <th>Price</th>
+                    <th>Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php foreach ($items as $item): ?>
                     <tr>
-                        <th>Product</th>
-                        <th>Quantity</th>
-                        <th>Price</th>
-                        <th>Subtotal</th>
+                        <td><?= htmlspecialchars($item['name']) ?></td>
+                        <td><?= $cart[$item['id']] ?></td>
+                        <td>€<?= number_format($item['price'], 2) ?></td>
+                        <td>€<?= number_format($item['price'] * $cart[$item['id']], 2) ?></td>
                     </tr>
-                    </thead>
-                    <tbody>
-                    <?php foreach ($items as $item): ?>
-                        <tr>
-                            <td><?= htmlspecialchars($item['name']) ?></td>
-                            <td><?= $cart[$item['id']] ?></td>
-                            <td>€<?= number_format($item['price'], 2) ?></td>
-                            <td>€<?= number_format($item['price'] * $cart[$item['id']], 2) ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                    <tfoot>
-                    <tr>
-                        <th colspan="3" class="text-end">Total:</th>
-                        <th class="price">€<?= number_format($total, 2) ?></th>
-                    </tr>
-                    </tfoot>
-                </table>
+                <?php endforeach; ?>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <th colspan="3" class="text-end">Total:</th>
+                    <th class="price">€<?= number_format($total, 2) ?></th>
+                </tr>
+                </tfoot>
+            </table>
 
-                <form method="POST">
-                    <button type="submit" name="place_order" value="1" class="btn btn-filter w-100 mt-3">Place order</button>
-                </form>
-            </div>
+            <form method="POST">
+                <button type="submit" name="place_order" value="1" class="btn btn-filter w-100 mt-3">Place order</button>
+            </form>
         </div>
-    <?php endif; ?>
+    </div>
 </div>
 </body>
 </html>
