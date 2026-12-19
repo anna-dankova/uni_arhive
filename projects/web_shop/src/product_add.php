@@ -39,7 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             ':category_id' => $category_id
         ]);
 
-        header('Location: index.php');
+        header('Location: admin.php');
         exit;
     }
 }
