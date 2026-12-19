@@ -52,6 +52,9 @@ $products = $stmt->fetchAll();
             <a href="cart.php" class="btn btn-soft btn-sm">Cart (<?= array_sum($_SESSION['cart'] ?? []) ?>)</a>
             <?php if (isset($_SESSION['user_id'])): ?>
                 <span class="me-2"><?= htmlspecialchars($_SESSION['user_name']) ?> (<?= htmlspecialchars($_SESSION['user_role']) ?>)</span>
+                <?php if ($_SESSION['user_role'] === 'admin'): ?>
+                    <a href="product_add.php" class="btn btn-soft btn-sm">Add product</a>
+                <?php endif; ?>
                 <a href="logout.php" class="btn btn-soft btn-sm">Logout</a>
             <?php else: ?>
                 <a href="login.php" class="btn btn-soft btn-sm">Login</a>
