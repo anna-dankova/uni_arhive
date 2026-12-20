@@ -11,8 +11,14 @@ $error = '';
 $success = '';
 $id = (int) ($_POST['id'] ?? 0);
 $token = $_POST['csrf'] ?? '';
+$sessionToken = $_SESSION['csrf_token'] ?? '';
 
-if ($_SERVER['REQUEST_METHOD'] !== 'POST' || $token !== ($_SESSION['csrf_token'] ?? '')) {
+if (
+        $_SERVER['REQUEST_METHOD'] !== 'POST'
+        || $token === ''
+        || $sessionToken === ''
+        || $token !== $sessionToken
+) {
     $error = 'Invalid request.';
 } else {
     $stmt = $pdo->prepare('DELETE FROM products WHERE id = :id');
